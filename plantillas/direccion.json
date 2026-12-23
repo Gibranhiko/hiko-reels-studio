@@ -1,0 +1,17 @@
+{
+  "voice_name": "Mi voz",
+  "voice_id": "REPLACE_WITH_ELEVENLABS_VOICE_ID",
+  "model_id": "eleven_v4",
+  "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.75
+  },
+  "speed": "Natural, no time stretching",
+  "scenes": [
+    {
+      "id": "01_inicio",
+      "narration": "Escribe aquí el guion.",
+      "directed_text": "[conversational] Escribe aquí el guion."
+    }
+  ]
+}

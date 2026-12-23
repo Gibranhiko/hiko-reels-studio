@@ -1,0 +1,19 @@
+{
+  "name": "presentador",
+  "brief": "Voz cercana. Demuestra cada paso y conserva el ritmo natural.",
+  "accent": "#FFC513",
+  "voice": "natural",
+  "music_below_voice_db": 22,
+  "target_lufs": -15,
+  "max_dbtp": -1.5,
+  "caption_lines": 2,
+  "caption_width": 22,
+  "anchor_y": 1440,
+  "font_px": 68,
+  "freeze_seconds": 2,
+  "silence_seconds": 2,
+  "aspect": [
+    9,
+    16
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "title": "Nueva historia",
+  "video": {
+    "width": 1080,
+    "fps": 24,
+    "height": 1920,
+    "oversample": 3
+  },
+  "voice": {
+    "direction": "guion/direccion.json",
+    "file": "audio/narracion.wav",
+    "time_stretch": false,
+    "provider": "elevenlabs"
+  },
+  "subtitles": {
+    "style": "FontName=DejaVu Sans,FontSize=16,PrimaryColour=&H00FFFFFF,OutlineColour=&H00181818,BorderStyle=1,Outline=2,Shadow=0,Alignment=2,MarginV=32,MarginL=24,MarginR=24",
+    "file": "audio/subtitulos.srt"
+  },
+  "audio": {
+    "reference_seconds": 35,
+    "effects": [],
+    "sample_rate": 48000,
+    "music": null
+  },
+  "scenes": [
+    {
+      "id": "01_inicio",
+      "narration": "Escribe aquÃ­ el guion.",
+      "start": 0,
+      "end": 10,
+      "image": "imagenes/01_inicio.png",
+      "camera": {
+        "zoom": [
+          1.012,
+          1.037
+        ]
+      }
+    }
+  ],
+  "generation": {
+    "historical_reserved_usd": 0,
+    "fal": {
+      "reserved_usd_per_second": 0.14,
+      "common_prompt": "Locked static camera, subtle slow movement only. Preserve exact 2D illustrated characters, faces, body proportions, clothing and setting. Closed mouths, no talking, no new objects.",
+      "negative_prompt": "camera movement, cuts, talking, morphing, extra limbs, changing clothes",
+      "scenes": {},
+      "endpoint": "fal-ai/kling-video/v3/pro/image-to-video",
+      "seconds": 5
+    },
+    "budget_usd": 0,
+    "tts_max_characters": 0
+  }
+}

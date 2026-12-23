@@ -1,0 +1,17 @@
+name: Local pipeline tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check tracked paths and common secret patterns
+        run: sh .githooks/pre-commit
+      - name: Build independent runtime
+        run: docker build -t hiko-reels-studio:local .
+      - name: Test without network or provider credentials
+        run: docker run --rm --network none --mount "type=bind,source=$GITHUB_WORKSPACE,target=/reels" --entrypoint python hiko-reels-studio:local -m unittest discover -s /reels/herramientas -p 'test*.py'

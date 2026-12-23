@@ -1,0 +1,19 @@
+{
+  "name": "negocios",
+  "brief": "Expón una decisión comercial con datos autorizados y flujo visual.",
+  "accent": "#B5ADFF",
+  "voice": "natural",
+  "music_below_voice_db": 24,
+  "target_lufs": -16,
+  "max_dbtp": -1.5,
+  "caption_lines": 2,
+  "caption_width": 22,
+  "anchor_y": 1440,
+  "font_px": 68,
+  "freeze_seconds": 2,
+  "silence_seconds": 2,
+  "aspect": [
+    9,
+    16
+  ]
+}

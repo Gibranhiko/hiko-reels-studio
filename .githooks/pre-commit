@@ -1,0 +1,25 @@
+#!/bin/sh
+# Revisa el índice, incluso cuando se usó git add -f.
+set -eu
+allowed=$(git show :public-files.txt)
+tracked=$(git ls-files --cached)
+if [ -z "$allowed" ] || ! printf '%s\n' "$tracked" | awk -v list="$allowed" '
+BEGIN {n=split(list,a,"\n");for(i=1;i<=n;i++)ok[a[i]]=1}
+!($0 in ok) {exit 1}'; then
+    echo "Commit detenido. Hay rutas fuera de public-files.txt." >&2
+    exit 1
+fi
+if git ls-files -s | grep -Eq '^(120000|160000) '; then
+    echo "Revisar enlaces o submódulos antes de compartir." >&2
+    exit 1
+fi
+if git ls-files | grep -Eiq '^(proyectos/|perfiles/locales/|secretos/|\.env$|biblioteca/audio/)|\.(png|jpg|mp4|wav|mp3|blend|ass|srt|webm|mov)$'; then
+    echo "Archivo de trabajo incluido en Git." >&2
+    exit 1
+fi
+result=0
+git grep --cached -IilE '(ELEVENLABS_API_KEY|FAL_KEY)[[:space:]]*=[[:space:]]*[^[:space:]#]|-----BEGIN (RSA |OPENSSH )?PRIVATE KEY-----|[A-Z]:[\\/]+Users[\\/]|sk-[a-z0-9_-]{28,}' -- ':!.githooks/pre-commit' || result=$?
+if [ "$result" != 1 ]; then
+    echo "Revisar credenciales o rutas personales en el índice." >&2
+    exit 1
+fi
