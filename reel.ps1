@@ -4,7 +4,8 @@ param(
   [string]$Escena='',
   [ValidatePattern('^[a-z0-9][a-z0-9-]*$')][string]$Perfil='presentador',
   [string]$Archivo='',
-  [string]$Srt=''
+  [string]$Srt='',
+  [switch]$Approve
 )
 $ErrorActionPreference='Stop'
 $reelsRoot=$PSScriptRoot
@@ -46,6 +47,7 @@ if ($Accion -in @('perfil','auditar','costos','proxy','muestras','transcripcion'
   } else { $dockerArgs+=@('--network','none') }
   $dockerArgs+=@('hiko-reels-studio:local',$Accion,"/reels/proyectos/$Proyecto/proyecto.json")
   if ($Escena) { $dockerArgs+=@('--scene',$Escena) }
+  if ($Approve) { $dockerArgs+='--approve' }
   & docker @dockerArgs
 }
 if ($LASTEXITCODE -ne 0) { throw "El proceso terminó con código $LASTEXITCODE" }

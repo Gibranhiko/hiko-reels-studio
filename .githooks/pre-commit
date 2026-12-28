@@ -13,7 +13,7 @@ if git ls-files -s | grep -Eq '^(120000|160000) '; then
     echo "Revisar enlaces o submódulos antes de compartir." >&2
     exit 1
 fi
-if git ls-files | grep -Eiq '^(proyectos/|perfiles/locales/|secretos/|\.env$|biblioteca/audio/)|\.(png|jpg|mp4|wav|mp3|blend|ass|srt|webm|mov)$'; then
+if git ls-files | grep -Eiq '^(\.local/|projects/|models/|outputs/|proyectos/|perfiles/locales/|secretos/|\.env$|studio\.local\.json$|biblioteca/audio/)|\.(png|jpg|mp4|wav|mp3|blend|ass|srt|webm|mov)$'; then
     echo "Archivo de trabajo incluido en Git." >&2
     exit 1
 fi

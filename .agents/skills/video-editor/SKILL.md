@@ -1,5 +1,5 @@
 ---
-name: hiko-video-editor
+name: video-editor
 description: Selecciona cortes, material de apoyo, ritmo, pausas cómicas y cambios de ángulo con voz natural.
 ---
 

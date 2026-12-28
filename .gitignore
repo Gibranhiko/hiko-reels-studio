@@ -20,6 +20,17 @@ biblioteca/licencias.json
 __pycache__/
 *.py[cod]
 .venv/
+/.local/
+/projects/
+/outputs/
+/models/
+*.safetensors
+*.gguf
+*.bin
+*.onnx
+*.sqlite*
+*.flv
+*.m4v
 venv/
 .pytest_cache/
 .vscode/

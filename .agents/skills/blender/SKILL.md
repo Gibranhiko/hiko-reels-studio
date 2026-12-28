@@ -1,5 +1,5 @@
 ---
-name: hiko-blender
+name: blender
 description: Diseña y verifica escenas originales con Blender, bpy, cámaras, fotogramas clave, pruebas GPU y render local.
 ---
 

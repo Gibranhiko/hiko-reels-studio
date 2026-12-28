@@ -1,5 +1,5 @@
 ---
-name: hiko-art-direction
+name: art-direction
 description: Prepara guía de estilo, referencias de personajes, prompts e inspección de continuidad en ilustraciones o escenas generadas.
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: hiko-cinematography
+name: cinematography
 description: Evalúa cámaras, luz, composición vertical y sincronía de grabaciones multicámara ya autorizadas.
 ---
 

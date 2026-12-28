@@ -1,5 +1,5 @@
 ---
-name: hiko-audio
+name: audio
 description: Diagnostica y mezcla voz grabada o sintética, música, efectos, sonoridad, pronunciación y sincronización.
 ---
 

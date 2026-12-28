@@ -1,5 +1,5 @@
 ---
-name: hiko-quality-control
+name: quality-control
 description: Audita un render o diagnostica errores de imagen, pistas, subtítulos, continuidad y sincronía con tiempos verificables.
 ---
 

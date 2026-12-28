@@ -1,5 +1,4 @@
 """Mantenimiento local. Ningún archivo se elimina por ser duplicado."""
-import argparse
 from collections import defaultdict
 import hashlib
 import json
@@ -10,7 +9,7 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1] / 'proyectos'
-CACHE = re.compile(r'temporales/(?:escenas/[0-9a-f]{64}\.mp4|[0-9a-f]{16}/(?:concat\.txt|mezcla\.wav|[\w-]+\.(?:done|mp4)|[\w-]+-previous\.png))')
+CACHE = re.compile(r'temporales/(?:blender-[0-9]{8}-[0-9]{6}-[0-9]{6}/[0-9]{4,}\.png|escenas/[0-9a-f]{64}\.mp4|[0-9a-f]{16}/(?:concat\.txt|mezcla\.wav|[\w-]+\.(?:done|mp4)|[\w-]+-previous\.png))')
 INDEX = 'registros/cache-studio.json'
 
 
@@ -148,24 +147,6 @@ def archive(base, target, apply=False):
     return dict(result, verified=True, sha256=sha(target), bytes=target.stat().st_size)
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('action', choices=('audit', 'clean', 'archive'))
-    parser.add_argument('project')
-    parser.add_argument('--apply', action='store_true')
-    parser.add_argument('--output', type=Path)
-    args = parser.parse_args()
-    base = project(args.project)
-    if args.action == 'archive':
-        if not args.output:
-            parser.error('Falta --output archivo.zip')
-        result = archive(base, args.output, args.apply)
-    elif args.action == 'clean':
-        result = clean(base, args.apply)
-    else:
-        result = inspect(base)
-    print(json.dumps(result, ensure_ascii=False, indent=2))
-
-
-if __name__ == '__main__':
+if __name__=='__main__':
+    from cli import main
     main()

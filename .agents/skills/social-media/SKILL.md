@@ -1,5 +1,5 @@
 ---
-name: hiko-social-media
+name: social-media
 description: Prepara portada, títulos, copys y variantes de publicación para audiencia y plataforma concretas.
 ---
 

@@ -12,10 +12,34 @@ import requests
 from reel import read, write, ff, probe
 
 
-def generate(project, command, scene_id):
-    if command=='tts': return tts(project)
-    if command=='fal-submit': return submit(project,scene_id)
-    return poll(project)
+from spending import limit, amount
+from pathlib import Path
+
+
+def generate(project, command, scene_id, approve=False):
+    if not approve:
+        raise ValueError('Operación externa bloqueada. Revisa costs y confirma con --approve.')
+    cfg=project.c.get('providers',{})
+    kind, provider, keyname = (('voice','elevenlabs','ELEVENLABS_API_KEY') if command=='tts'
+                               else ('video','fal','FAL_KEY'))
+    if cfg.get(kind,provider)!=provider:
+        raise ValueError('Activa providers.'+kind+' = '+provider+' en proyecto.json')
+    env=Path(os.getenv('HIKO_ENV_FILE') or Path(__file__).resolve().parents[1]/'.env')
+    if not os.getenv(keyname) and env.is_file():
+        for line in env.read_text(encoding='utf-8-sig').splitlines():
+            name,sep,value=line.partition('=')
+            if sep and name.strip()==keyname:
+                os.environ[keyname]=value.strip().strip(chr(34)+chr(39))
+    lock=project.root/'registros/provider.lock'
+    lock.parent.mkdir(exist_ok=True)
+    with lock.open('x'):
+        pass
+    try:
+        if command=='tts': return tts(project)
+        if command=='fal-submit': return submit(project,scene_id)
+        return poll(project)
+    finally:
+        lock.unlink()
 
 
 def tts(p):
@@ -27,13 +51,22 @@ def tts(p):
         print('Existing narration retained; no paid request. Use a new project for a new voice take.')
         return
     text='\n\n'.join(s.get('directed_text',s['narration']) for s in plan['scenes'])
-    if not raw.exists() and len(text)>p.c.get('generation',{}).get('tts_max_characters',3000):
+    if not raw.exists() and len(text)>p.c.get('generation',{}).get('tts_max_characters',0):
         raise ValueError('Narration exceeds configured character cap')
     if not raw.exists():
         if receipt.exists(): raise RuntimeError('Submission already recorded. Review provider; not resubmitting.')
+        if not plan.get('voice_id') or plan['voice_id'].startswith('REPLACE_') or not text.strip():
+            raise ValueError('Configura la voz y el guion')
+        if [s['id'] for s in plan['scenes']]!=[s['id'] for s in p.c['scenes']]:
+            raise ValueError('Los identificadores de guion y montaje deben coincidir')
+        if not p.c.get('subtitles') or p.asset(p.c['subtitles']['file']).exists():
+            raise ValueError('Configura una ruta nueva para los subtítulos antes de generar voz')
+        cfg=p.c['generation']
+        cost=math.ceil(amount(cfg.get('tts_usd_per_1000',0))*len(text)*1000)/1000000
+        limit(p.root,cfg,cost)
         key=os.environ.get('ELEVENLABS_API_KEY','').strip()
         if not key: raise ValueError('ELEVENLABS_API_KEY missing')
-        record={'provider':'elevenlabs','status':'SUBMISSION_INTENT','characters':len(text),
+        record={'reserved_usd':cost,'provider':'elevenlabs','status':'SUBMISSION_INTENT','characters':len(text),
             'model':plan['model_id'],'voice_id':plan['voice_id'],'automatic_retries':False}
         write(receipt,record)
         try:
@@ -89,7 +122,8 @@ def tts(p):
             subtitles.append(f"{len(subtitles)+1}\n{stamp(chunk[0]['start'])} --> {stamp(chunk[-1]['end'])}\n"+' '.join(w['caption'] for w in chunk))
     p.asset(p.c['subtitles']['file']).write_text('\n\n'.join(subtitles)+'\n',encoding='utf-8')
     write(folder/'timeline.json',{'scenes':p.c['scenes'],'word_events':words,'duration':duration,'time_stretch':False})
-    write(p.root/'proyecto.json',p.c)
+    from workflows import save_config
+    save_config(p)
     print('Narration and timing saved. Review music/effect cues for the new duration.')
 
 
@@ -118,8 +152,11 @@ def submit(p, scene_id):
     headers=auth(); rate=f['reserved_usd_per_second']; cost=f['seconds']*rate
     if not all(math.isfinite(x) and x>0 for x in (rate,f['seconds'],cost)):
         raise ValueError('Invalid reservation')
-    used=cfg.get('historical_reserved_usd',0)+sum(read(x).get('reserved_usd',0) for x in jobs.glob('*.json'))
-    if not all(math.isfinite(x) and x>=0 for x in (used,cfg['budget_usd'])) or used+cost>cfg['budget_usd']: raise ValueError('Project budget cap exceeded')
+    limit(p.root,cfg,cost)
+    if not scene.get('image') or not p.asset(scene['image']).is_file():
+        raise ValueError('Se necesita la imagen de la escena')
+    if (p.root/'video-ia'/(scene_id+'.mp4')).exists():
+        raise ValueError('Ya existe un clip local para la escena')
     price=requests.get('https://api.fal.ai/v1/models/pricing',params={'endpoint_id':f['endpoint']},headers=headers,timeout=30)
     price.raise_for_status(); entries=price.json().get('prices',[])
     if not entries or any(x.get('unit') not in ('second','seconds') or x.get('currency')!='USD' or float(x['unit_price'])>rate+1e-6 for x in entries):
@@ -159,7 +196,11 @@ def poll(p):
         url=response.json().get('video',{}).get('url','')
         if urlparse(url).scheme!='https': raise ValueError('Expected HTTPS media URL')
         out=p.root/'video-ia'; out.mkdir(exist_ok=True)
+        if not re.fullmatch(r'[A-Za-z0-9_-]+',receipt['scene']):
+            raise ValueError('Identificador de escena inválido')
         raw=out/(receipt['scene']+'-original.mp4'); partial=raw.with_suffix('.part')
+        if raw.exists() or (out/(receipt['scene']+'.mp4')).exists():
+            raise ValueError('Conserva el clip guardado antes de repetir la descarga')
         # No API authorization header is sent to the media host.
         with requests.get(url,stream=True,timeout=120) as media:
             media.raise_for_status()

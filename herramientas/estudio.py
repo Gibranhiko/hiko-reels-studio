@@ -34,9 +34,8 @@ def budget(project):
     gen = c.get('generation',{})
     fal = gen.get('fal',{})
     jobs = project/'registros/generacion'
-    prior = float(gen.get('historical_reserved_usd',0))
-    receipts = [read(p) for p in jobs.glob('*.json')]
-    reserved = prior + sum(float(row.get('reserved_usd',0)) for row in receipts)
+    from spending import ledger, amount
+    reserved,receipts=ledger(project,gen)
     unit = float(fal.get('seconds',0))*float(fal.get('reserved_usd_per_second',0))
     cap = float(gen.get('budget_usd',0))
     ids = [s['id'] for s in c['scenes'] if s['id'] in fal.get('scenes',{})
@@ -47,9 +46,16 @@ def budget(project):
     if direction and (project/direction).is_file():
         scenes = read(project/direction)['scenes']
         chars = len('\n\n'.join(s.get('directed_text',s['narration']) for s in scenes))
-    return dict(fal_cap_usd=cap, reserved_usd=round(reserved,5), pending=ids,
+    pending_voice=bool(chars and not (project/c.get('voice',{}).get('file','')).is_file()
+                       and not (project/'audio/tts-solicitud.json').exists()
+                       and c.get('providers',{}).get('voice','elevenlabs')=='elevenlabs')
+    price=amount(gen.get('tts_usd_per_1000',0))
+    tts=math.ceil(price*chars*1000)/1000000 if pending_voice else 0
+    pending=len(ids)*unit+tts
+    return dict(budget_usd=cap, fal_cap_usd=cap, tts_estimated_usd=tts,
+                needs_tts_rate=pending_voice and not price, reserved_usd=round(reserved,5), pending=ids,
                 reservations=[{k:r.get(k) for k in ('scene','reserved_usd','status')} for r in receipts],
-                pending_usd=round(len(ids)*unit,5), within_cap=reserved+unit*len(ids)<=cap+1e-9,
+                pending_usd=round(pending,6), within_cap=(not pending_voice or (price>0 and chars<=gen.get('tts_max_characters',0))) and reserved+pending<=cap+1e-9,
                 tts_characters=chars, tts_character_cap=gen.get('tts_max_characters',3000),
                 tts_already_saved=(project/c.get('voice',{}).get('file','')).is_file(),
                 network_calls=0)
@@ -80,7 +86,7 @@ def audit(path,cfg,srt=None):
     report={'errors':[], 'review':[], 'events':[]}
     err,review=report['errors'],report['review']
     def execute(*args):
-        return subprocess.run(list(map(str,args)),check=True,capture_output=True,text=True)
+        return subprocess.run(list(map(str,args)),check=True,capture_output=True,text=True,encoding='utf8',errors='replace')
     try:
         m=json.loads(execute('ffprobe','-v','error','-show_streams','-show_format','-of','json',path).stdout)
         duration=float(m['format']['duration'])

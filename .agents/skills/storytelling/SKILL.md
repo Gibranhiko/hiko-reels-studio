@@ -1,5 +1,5 @@
 ---
-name: hiko-storytelling
+name: storytelling
 description: Trabaja elfo, anécdota, ficción, caso de negocio, hook, guion narrado o apuntadores para cámara.
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: hiko-cleanup
+name: cleanup
 description: Audita espacio, protege fuentes y entregables, archiva proyectos y limpia cachés locales de Hiko Reels Studio.
 ---
 

@@ -49,6 +49,7 @@
       "seconds": 5
     },
     "budget_usd": 0,
-    "tts_max_characters": 0
+    "tts_max_characters": 0,
+    "tts_usd_per_1000": 0
   }
 }

@@ -1,13 +1,33 @@
 # Hiko Reels Studio
 
-Versión local 0.4 · [Montaje de cámara](MONTAJE.md) · [Perfiles, costos y verificación](ESTUDIO.md) · [Guía del agente](AGENTS.md)
+MVP 1.0 · [Guía de los cuatro flujos](MVP.md) · [MIT](LICENSE) · [Montaje de cámara](MONTAJE.md) · [Perfiles, costos y verificación](ESTUDIO.md) · [Guía del agente](AGENTS.md)
 
 Montaje local de historias ilustradas: imágenes, clips opcionales, narración,
-subtítulos, cámara suave, transiciones, música y efectos. Python + FFmpeg en Docker.
+subtítulos, cámara suave, transiciones, música y efectos. Python y FFmpeg locales o en Docker.
 No requiere MoneyPrinterTurbo ni una sesión de Codex. Los recursos pueden prepararse
 con cualquier herramienta y la configuración se edita como JSON.
 
-## Inicio rápido (Windows / PowerShell)
+## Pruébalo con archivos sintéticos
+
+Instala Python 3.11 a 3.13, FFmpeg y FFprobe. Desde la raíz en PowerShell:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+./studio.ps1 doctor
+./studio.ps1 demo --workflow story
+```
+
+| Idea | Material | Montaje | Entrega |
+| --- | --- | --- | --- |
+| Historia | Voz + fotos | story | Reel |
+| Presentación | Cámara + apoyos | presenter | Video con cortes |
+| Documental | Voz + ilustraciones + renders | documentary | Video, capítulos y portada |
+| Comercial | Imágenes y clips | custom | Formato libre |
+
+[Guía y comandos de producción · English quick start](MVP.md). El motor recibe instrucciones de montaje. La investigación, el guion y la revisión editorial corresponden al creador o a su agente. Los proyectos antiguos con scripts propios se conservan. Para usar un montaje 3D anterior en el flujo nuevo, asigna sus clips a escenas de un proyecto nuevo.
+
+## Flujo anterior con Docker (Windows / PowerShell)
 
 Requisitos: Git y Docker Desktop con contenedores Linux.
 
@@ -26,7 +46,7 @@ Completa `proyectos/mi-historia/proyecto.json`, el guion y sus recursos. Despué
 ```
 
 `render` genera `exportaciones/reel-final-limpio.mp4` y `reel-final-subtitulado.mp4`.
-El render reemplaza las exportaciones del proyecto y conserva los originales. `clean` muestra una simulación de la limpieza. Estos tres comandos se ejecutan sin red y no consumen APIs.
+En la ruta anterior de reel.ps1 el render reemplaza las exportaciones del proyecto y conserva los originales. `clean` muestra una simulación de la limpieza. Estos tres comandos se ejecutan sin red y no consumen APIs.
 
 ## Archivos por historia
 
@@ -67,14 +87,14 @@ de proveedores reciben estas credenciales. `.env` y los medios no entran en Git
 ni en el contexto de construcción de Docker.
 
 ```powershell
-./reel.ps1 tts -Proyecto mi-historia
-./reel.ps1 fal-submit -Proyecto mi-historia -Escena 01_inicio
-./reel.ps1 fal-poll -Proyecto mi-historia
+./reel.ps1 tts -Approve -Proyecto mi-historia
+./reel.ps1 fal-submit -Approve -Proyecto mi-historia -Escena 01_inicio
+./reel.ps1 fal-poll -Approve -Proyecto mi-historia
 ```
 
 Estos comandos sí pueden generar cargos. Antes de utilizarlos:
 
-1. Configurar los límites de generación de proyecto.json (ambos parten de cero). Completar guion, dirección, voz y modelo en `guion/direccion.json`. Verificar sus IDs
+1. Configurar los límites de generación de proyecto.json (parten de cero, incluida la tarifa tts_usd_per_1000). Completar guion, dirección, voz y modelo en `guion/direccion.json`. Verificar sus IDs
    en el proveedor. `tts` pide narración con alineación, crea el SRT y actualiza tiempos.
    Revisar después los tiempos de música y efectos.
 2. Para fal, completar la acción en `generation.fal.scenes`, revisar endpoint, tarifa,
@@ -94,8 +114,7 @@ prompts privados, recibos, licencias locales, claves y medios quedan excluidos.
 Revisa `git status` y `git diff --cached` antes de cada commit. No uses `git add -f`
 para subir recursos ignorados. Conserva las licencias de la música en la biblioteca local.
 
-No se ha asignado una licencia de distribución al código; elegirla antes de ofrecerlo
-públicamente para reutilización. La licencia del código no sustituye los permisos de
+El código se distribuye con licencia MIT. Esta licencia no sustituye los permisos de
 música, voces, imágenes o modelos externos.
 
 ## Validación
@@ -147,4 +166,4 @@ python herramientas/studio.py archive mi-historia --output ../mi-historia.zip --
 - **clean** muestra una simulación. Con `--apply` elimina únicamente archivos de caché registrados por el motor tras un render verificado y cuyo contenido sigue intacto. No trabajes sobre el proyecto mientras se limpia. Las producciones antiguas sin registro requieren revisión manual.
 - **archive** prepara un ZIP privado fuera del proyecto. Solo escribe con `--apply`, comprueba cada entrada por SHA-256 y deja intactas las fuentes. Excluye la caché verificada. No incorpora dependencias externas, herramientas ni recursos compartidos fuera del proyecto. Revisa la privacidad antes de compartir. Si falla la verificación, descarta el ZIP parcial.
 
-La skill `hiko-cleanup` guía el cierre. El comando `auditar` de reel.ps1 sigue dedicado al control de calidad audiovisual.
+La skill `cleanup` guía el cierre. El comando `auditar` de reel.ps1 sigue dedicado al control de calidad audiovisual.

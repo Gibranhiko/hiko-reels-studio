@@ -1,5 +1,5 @@
 ---
-name: hiko-motion-graphics
+name: motion-graphics
 description: Compone subtítulos, tipografía cinética, diagramas, código, rótulos y demostraciones de pantalla para video vertical.
 ---
 
