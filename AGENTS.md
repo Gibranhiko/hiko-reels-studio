@@ -6,6 +6,7 @@ Trabaja desde la raíz. Responde en el idioma del creador. Si pide un plan o un 
 
 Lee solo el SKILL.md pertinente en .agents/skills/<nombre>/. Si tu agente no descubre skills automáticamente, usa las mismas instrucciones por ruta. Combina solo las necesarias.
 
+- hiko-cleanup audita espacio, archiva y depura cachés verificadas.
 - hiko-producer coordina una producción completa o una revisión con varias disciplinas.
 - hiko-storytelling convierte un borrador en relato, escaleta o apuntadores.
 - hiko-art-direction dirige imágenes, personajes y continuidad.

@@ -93,6 +93,7 @@ class Project:
         cache.mkdir(parents=True,exist_ok=True)
         self.out.mkdir(exist_ok=True)
         clips=[]; prev=0
+        generated=[]
         for i,s in enumerate(self.c['scenes']):
             end=round(s['end']*self.fps); count=end-prev; prev=end
             target=cache/(s['id']+'.mp4')
@@ -143,6 +144,7 @@ class Project:
                         '-map','[out]','-frames:v',count,'-r',self.fps,'-video_track_timescale','12288','-an',
                         '-c:v','libx264','-threads','4','-preset','veryfast','-crf','18',transitioned])
                     transitioned.replace(target)
+                    generated.append(last)
                 shared.parent.mkdir(exist_ok=True)
                 partial=shared.with_suffix('.part')
                 shutil.copyfile(target,partial)
@@ -150,6 +152,7 @@ class Project:
                 completed.touch()
             if abs(float(probe(target)['format']['duration'])-count/self.fps)>.01:
                 raise RuntimeError('Scene duration mismatch '+s['id'])
+            generated.extend([target, completed, shared])
             clips.append(target)
             print('Scene',s['id'],flush=True)
         playlist=cache/'concat.txt'
@@ -160,7 +163,7 @@ class Project:
         clean=self.out/'reel-final-limpio.mp4'; subbed=self.out/'reel-final-subtitulado.mp4'
         ff(['-i',silent,'-i',mix,'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','192k',
             '-ar',self.c['audio']['sample_rate'],'-t',self.duration,'-movflags','+faststart',clean])
-        sub=self.asset(self.c['subtitles']['file'])
+        sub=self.asset(self.c['subtitles']['file']).as_posix().replace(':', r'\:')
         style=self.c['subtitles']['style']
         ff(['-i',clean,'-vf',f"subtitles=filename='{sub}':force_style='{style}'",'-c:v','libx264','-threads','4',
             '-preset','veryfast','-crf','18','-c:a','copy','-movflags','+faststart',subbed])
@@ -173,6 +176,8 @@ class Project:
             ff(['-xerror','-i',p,'-f','null','-'])
             outputs[p.name]={'probe':meta,'sha256':filehash(p),'decoded_entire_file':True}
         write(self.out/'verificacion.json',{'inputs':deps,'audio':stats,'outputs':outputs,'new_paid_api_calls':0})
+        from studio import record
+        record(self.root, generated+[playlist, silent, mix])
         print('DONE',self.duration,flush=True)
 
     def mix(self, cache):
@@ -228,10 +233,8 @@ def main():
     if a.command=='check': print(json.dumps(project.check(),ensure_ascii=False,indent=2))
     elif a.command=='render': project.render()
     elif a.command=='clean':
-        if project.tmp.exists():
-            if project.tmp.resolve().parent!=project.root or project.tmp.is_symlink(): raise ValueError('Unsafe temp path')
-            shutil.rmtree(project.tmp)
-        print('Only project temporales removed; originals and exports preserved')
+        from studio import clean
+        print(json.dumps(clean(project.root), ensure_ascii=False, indent=2))
     else:
         from providers import generate
         generate(project,a.command,a.scene)

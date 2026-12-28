@@ -43,3 +43,7 @@ public-files.txt
 README.md
 reel.ps1
 requirements.txt
+herramientas/studio.py
+herramientas/test_studio.py
+studio.ps1
+.agents/skills/hiko-cleanup/SKILL.md

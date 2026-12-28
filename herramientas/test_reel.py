@@ -35,6 +35,10 @@ class PipelineTest(unittest.TestCase):
             with redirect_stdout(log):
                 p.render()
             self.assertEqual(log.getvalue().count('Reused scene'),3)
+            from studio import clean
+            self.assertGreater(clean(root, True)['removed_bytes'], 0)
+            self.assertTrue((root/'exportaciones/reel-final-limpio.mp4').is_file())
+            self.assertTrue((root/'voice.wav').is_file())
             config['scenes'][1]['start']=.4; write(path,config)
             with self.assertRaises(ValueError): Project(path).check()
             with self.assertRaises(ValueError): p.asset('../outside.wav')

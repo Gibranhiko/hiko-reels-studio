@@ -26,8 +26,7 @@ Completa `proyectos/mi-historia/proyecto.json`, el guion y sus recursos. Despué
 ```
 
 `render` genera `exportaciones/reel-final-limpio.mp4` y `reel-final-subtitulado.mp4`.
-Reemplaza las exportaciones del proyecto; conserva los originales. `clean` elimina
-sólo `temporales`. Estos tres comandos se ejecutan sin red y no consumen APIs.
+El render reemplaza las exportaciones del proyecto y conserva los originales. `clean` muestra una simulación de la limpieza. Estos tres comandos se ejecutan sin red y no consumen APIs.
 
 ## Archivos por historia
 
@@ -131,3 +130,21 @@ La posición es un ajuste editorial, no una garantía para toda interfaz de red 
 respecto de la narración y usan fundidos suaves, conservando la música por separado.
 Los tiempos de la envolvente deben ser crecientes. El motor no genera ni descarga
 el archivo ambiental: debe existir en el proyecto o la biblioteca local.
+
+## Espacio y cierre de proyectos
+
+Desde la raíz, con Python 3.10 o posterior. En Windows usa `./studio.ps1` en lugar de `python herramientas/studio.py`. Puedes definir `HIKO_PYTHON` con la ruta del intérprete.
+
+```sh
+python herramientas/studio.py audit mi-historia
+python herramientas/studio.py clean mi-historia
+python herramientas/studio.py clean mi-historia --apply
+python herramientas/studio.py archive mi-historia --output ../mi-historia.zip
+python herramientas/studio.py archive mi-historia --output ../mi-historia.zip --apply
+```
+
+- **audit** agrupa duplicados por SHA-256. El ahorro potencial por duplicados puede solaparse con la caché. Ningún duplicado se elimina por coincidencia de contenido.
+- **clean** muestra una simulación. Con `--apply` elimina únicamente archivos de caché registrados por el motor tras un render verificado y cuyo contenido sigue intacto. No trabajes sobre el proyecto mientras se limpia. Las producciones antiguas sin registro requieren revisión manual.
+- **archive** prepara un ZIP privado fuera del proyecto. Solo escribe con `--apply`, comprueba cada entrada por SHA-256 y deja intactas las fuentes. Excluye la caché verificada. No incorpora dependencias externas, herramientas ni recursos compartidos fuera del proyecto. Revisa la privacidad antes de compartir. Si falla la verificación, descarta el ZIP parcial.
+
+La skill `hiko-cleanup` guía el cierre. El comando `auditar` de reel.ps1 sigue dedicado al control de calidad audiovisual.
